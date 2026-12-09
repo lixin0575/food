@@ -18,15 +18,39 @@ header {
 }
 h1 { font-size: 40px; }
 nav {
-    background: #592e22;
-    text-align: center;
-    padding: 15px;
+    background: #f8f1de;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding: 20px;
+    max-width: 800px;
+    margin: auto;
 }
+
 nav a {
+    background: #592e22;
     color: white;
-    margin: 15px;
+    text-align: center;
     text-decoration: none;
+    padding: 25px 10px;
+    margin: 0;
+    border-radius: 15px;
+    font-size: 20px;
+    font-weight: bold;
+    transition: 0.3s;
 }
+
+nav a:hover {
+    background: #a66b42;
+    transform: translateY(-5px);
+}
+
+nav span {
+    display: block;
+    font-size: 40px;
+    margin-bottom: 8px;
+}
+
 section {
     background: #fffdf5;
     margin: 25px auto;
@@ -67,12 +91,38 @@ footer {
     text-align: center;
     padding: 20px;
 }
+
+section {
+    display: none;
+}
+
+section:target {
+    display: block;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+.back {
+    display: inline-block;
+    background: #592e22;
+    color: white;
+    padding: 10px 20px;
+    margin-top: 20px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.back:hover {
+    background: #a66b42;
+}
 </style>
 </head>
 
 <body>
 
-<header>
+<header id="home">
 
     <span class="emoji" style="top:15%; left:5%;">🍔</span>
     <span class="emoji" style="top:60%; left:12%;">🍟</span>
@@ -93,10 +143,25 @@ footer {
 </header>
 
 <nav>
-    <a href="#random">隨機推薦</a>
-    <a href="#filter">條件篩選</a>
-    <a href="#vote">好友投票</a>
-    <a href="#info">美食資訊</a>
+    <a href="#random">
+        <span>🎲</span>
+        隨機推薦
+    </a>
+
+    <a href="#filter">
+        <span>🔍</span>
+        條件篩選
+    </a>
+
+    <a href="#vote">
+        <span>🗳️</span>
+        好友投票
+    </a>
+
+    <a href="#info">
+        <span>🍜</span>
+        美食資訊
+    </a>
 </nav>
 
 <section id="random">
@@ -108,8 +173,26 @@ footer {
         <option>晚餐</option>
     </select>
 
+    <select id="randomType">
+        <option value="">料理類型不限</option>
+        <option>中式</option>
+        <option>西式</option>
+        <option>日式</option>
+        <option>韓式</option>
+        <option>美式</option>
+        <option>義式</option>
+        <option>泰式</option>
+        <option>越式</option>
+        <option>印度式</option>
+        <option>墨西哥式</option>
+        <option>蔬食</option>
+    </select>
+
     <button onclick="randomFood()">幫我決定！</button>
+
     <div id="result"></div>
+
+    <a href="#home" class="back">返回首頁</a>
 </section>
 
 <section id="filter">
@@ -148,6 +231,8 @@ footer {
 
     <button onclick="filterFood()">搜尋美食</button>
     <div id="filtered" class="grid"></div>
+
+    <a href="#home" class="back">返回首頁</a>
 </section>
 
 <section id="vote">
@@ -159,6 +244,8 @@ footer {
     <button onclick="resetVote()">重設票數</button>
 
     <div id="voteResult"></div>
+
+    <a href="#home" class="back">返回首頁</a>
 </section>
 
 <section id="info">
@@ -166,6 +253,7 @@ footer {
     <p>探索各種美食，找到你喜歡的餐點！</p>
     <p>價格及距離皆為示範資料。</p>
     <div id="allFood" class="grid"></div>
+    <a href="#home" class="back">返回首頁</a>
 </section>
 
 <footer>
@@ -226,11 +314,23 @@ function card(f) {
 
 // 隨機推薦
 function randomFood() {
+    let meal = $("meal").value;
+    let type = $("randomType").value;
+
     let list = foods.filter(f =>
-        $("meal").value === "午餐" ?
-        f[1] <= 300 : f[0] !== "三明治"
+        (!type || f[3] === type ||
+        (type === "西式" &&
+        ["美式", "義式"].includes(f[3])))
+        &&
+        (meal === "午餐" || f[0] !== "三明治")
     );
-    let f = list[Math.floor(Math.random()*list.length)];
+
+    if (list.length === 0) {
+        $("result").innerHTML = "沒有符合條件的餐點";
+        return;
+    }
+
+    let f = list[Math.floor(Math.random() * list.length)];
     $("result").innerHTML = card(f);
 }
 
