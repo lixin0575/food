@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>今天到底要吃什麼？</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 微軟正黑體, sans-serif;
+    background: #faf3df;
+    color: #592e22;
+}
+header {
+    background: #f0ba63;
+    text-align: center;
+    padding: 40px;
+}
+h1 { font-size: 40px; }
+nav {
+    background: #592e22;
+    text-align: center;
+    padding: 15px;
+}
+nav a {
+    color: white;
+    margin: 15px;
+    text-decoration: none;
+}
+section {
+    background: #fffdf5;
+    margin: 25px auto;
+    padding: 25px;
+    width: 85%;
+    border-radius: 15px;
+}
+button, select {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 8px;
+    border: 1px solid #d8b985;
+    font-size: 16px;
+}
+button {
+    background: #592e22;
+    color: white;
+    cursor: pointer;
+}
+button:hover { background: #a66b42; }
+.grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.food {
+    background: #f8e5bb;
+    border-radius: 12px;
+    padding: 15px;
+    width: 180px;
+    text-align: center;
+}
+.picture { font-size: 65px; }
+.food a { color: #92532c; }
+footer {
+    background: #592e22;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <span class="emoji" style="top:15%; left:5%;">🍔</span>
+    <span class="emoji" style="top:60%; left:12%;">🍟</span>
+    <span class="emoji" style="top:10%; left:20%;">🍕</span>
+    <span class="emoji" style="top:70%; left:25%;">🍙</span>
+
+    <span class="emoji" style="top:10%; right:5%;">🍜</span>
+    <span class="emoji" style="top:60%; right:12%;">🍣</span>
+    <span class="emoji" style="top:15%; right:20%;">🍩</span>
+    <span class="emoji" style="top:70%; right:25%;">🍗</span>
+
+    <p>WHAT SHOULD WE EAT TODAY?</p>
+
+    <h1>今天到底要吃什麼？</h1>
+
+    <p>每天最難的選擇，交給我們！</p>
+
+</header>
+
+<nav>
+    <a href="#random">隨機推薦</a>
+    <a href="#filter">條件篩選</a>
+    <a href="#vote">好友投票</a>
+    <a href="#info">美食資訊</a>
+</nav>
+
+<section id="random">
+    <h2>01｜隨機美食推薦</h2>
+    <p>不知道吃什麼？讓我們幫你決定！</p>
+
+    <select id="meal">
+        <option>午餐</option>
+        <option>晚餐</option>
+    </select>
+
+    <button onclick="randomFood()">幫我決定！</button>
+    <div id="result"></div>
+</section>
+
+<section id="filter">
+    <h2>02｜條件篩選</h2>
+
+    預算：
+    <select id="budget">
+        <option value="">不限</option>
+        <option value="low">150元以下</option>
+        <option value="mid">150~300元</option>
+        <option value="high">300元以上</option>
+    </select>
+
+    距離：
+    <select id="distance">
+        <option value="">不限</option>
+        <option value="500">500公尺內</option>
+        <option value="1000">1公里內</option>
+        <option value="3000">3公里內</option>
+    </select>
+
+    料理類型：
+    <select id="type">
+        <option value="">不限</option>
+        <option>中式</option>
+        <option>日式</option>
+        <option>韓式</option>
+        <option>美式</option>
+        <option>義式</option>
+        <option>泰式</option>
+        <option>越式</option>
+        <option>印度式</option>
+        <option>墨西哥式</option>
+        <option>蔬食</option>
+    </select>
+
+    <button onclick="filterFood()">搜尋美食</button>
+    <div id="filtered" class="grid"></div>
+</section>
+
+<section id="vote">
+    <h2>03｜好友投票</h2>
+    <p>和朋友一起決定今天要吃什麼！</p>
+
+    <select id="voteFood"></select>
+    <button onclick="vote()">送出投票</button>
+    <button onclick="resetVote()">重設票數</button>
+
+    <div id="voteResult"></div>
+</section>
+
+<section id="info">
+    <h2>04｜美食資訊</h2>
+    <p>探索各種美食，找到你喜歡的餐點！</p>
+    <p>價格及距離皆為示範資料。</p>
+    <div id="allFood" class="grid"></div>
+</section>
+
+<footer>
+    今天到底要吃什麼？｜HTML網頁設計期末專題
+</footer>
+
+<script>
+// 餐點名稱、價格、距離、類型、圖片、示範店家
+const foods = [
+    ["滷肉飯",65,300,"中式","🍚","古早味小吃"],
+    ["牛肉麵",150,650,"中式","🍜","暖心麵館"],
+    ["雞肉便當",110,250,"中式","🍱","家常便當"],
+    ["水餃",90,400,"中式","🥟","手工水餃館"],
+    ["小火鍋",180,600,"中式","🍲","暖暖鍋物"],
+    ["麻辣火鍋",450,1600,"中式","🍲","川味鍋物"],
+    ["拉麵",230,1200,"日式","🍜","日式拉麵屋"],
+    ["咖哩飯",130,450,"日式","🍛","咖哩食堂"],
+    ["壽司",280,1100,"日式","🍣","鮮味壽司"],
+    ["豬排定食",320,900,"日式","🍱","日式食堂"],
+    ["親子丼",160,550,"日式","🍚","丼飯食堂"],
+    ["韓式拌飯",180,800,"韓式","🥘","韓味小館"],
+    ["韓式炸雞",280,1800,"韓式","🍗","韓式炸雞屋"],
+    ["豆腐鍋",220,700,"韓式","🥘","韓味豆腐鍋"],
+    ["韓式烤肉",550,2200,"韓式","🥩","韓風烤肉館"],
+    ["漢堡",95,350,"美式","🍔","美式漢堡店"],
+    ["牛排",480,1700,"美式","🥩","經典牛排館"],
+    ["三明治",85,200,"美式","🥪","輕食小屋"],
+    ["炸雞套餐",165,500,"美式","🍗","香脆炸雞店"],
+    ["披薩",250,1500,"義式","🍕","披薩小屋"],
+    ["義大利麵",190,950,"義式","🍝","義式餐館"],
+    ["海鮮燉飯",340,1300,"義式","🍛","義式小廚"],
+    ["焗烤千層麵",290,1400,"義式","🧀","焗烤餐館"],
+    ["打拋豬",145,750,"泰式","🍚","泰味小館"],
+    ["綠咖哩",240,1000,"泰式","🍛","南洋食堂"],
+    ["越南河粉",140,850,"越式","🍜","越味河粉"],
+    ["越南法國麵包",100,450,"越式","🥖","越式輕食"],
+    ["印度咖哩",310,1900,"印度式","🍛","香料廚房"],
+    ["墨西哥捲餅",175,1200,"墨西哥式","🌯","捲餅小館"],
+    ["蔬食沙拉",135,350,"蔬食","🥗","綠意輕食"]
+];
+
+const $ = id => document.getElementById(id);
+
+// 美食卡片
+function card(f) {
+    return `
+    <div class="food">
+        <div class="picture">${f[4]}</div>
+        <h3>${f[0]}</h3>
+        <p>價格：NT$ ${f[1]}</p>
+        <p>距離：${f[2]} 公尺</p>
+        <p>類型：${f[3]}</p>
+        <p>示範店家：${f[5]}</p>
+        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('台科大附近 '+f[0])}"
+        target="_blank">查看附近餐廳</a>
+    </div>`;
+}
+
+// 隨機推薦
+function randomFood() {
+    let list = foods.filter(f =>
+        $("meal").value === "午餐" ?
+        f[1] <= 300 : f[0] !== "三明治"
+    );
+    let f = list[Math.floor(Math.random()*list.length)];
+    $("result").innerHTML = card(f);
+}
+
+// 條件篩選
+function filterFood() {
+    let b = $("budget").value;
+    let d = $("distance").value;
+    let t = $("type").value;
+
+    let list = foods.filter(f =>
+        (!b ||
+        (b==="low" && f[1]<=150) ||
+        (b==="mid" && f[1]>=150 && f[1]<=300) ||
+        (b==="high" && f[1]>=300))
+        && (!d || f[2]<=Number(d))
+        && (!t || f[3]===t)
+    );
+
+    $("filtered").innerHTML =
+        list.map(card).join("") || "沒有符合條件的美食";
+}
+
+// 好友投票
+let votes = foods.map(() => 0);
+
+$("voteFood").innerHTML = foods.map((f,i) =>
+    `<option value="${i}">${f[0]}</option>`
+).join("");
+
+function vote() {
+    votes[Number($("voteFood").value)]++;
+    showVotes();
+}
+
+function showVotes() {
+    let max = Math.max(...votes);
+
+    $("voteResult").innerHTML = foods.map((f,i) =>
+        votes[i]>0 ? `<p>${f[0]}：${votes[i]} 票</p>` : ""
+    ).join("");
+
+    if(max>0) {
+        $("voteResult").innerHTML +=
+            "<h3>🏆 最高票：" +
+            foods.filter((f,i)=>votes[i]===max)
+            .map(f=>f[0]).join("、") + "</h3>";
+    }
+}
+
+function resetVote() {
+    votes = foods.map(()=>0);
+    $("voteResult").innerHTML = "票數已清除";
+}
+
+// 顯示所有美食
+$("allFood").innerHTML = foods.map(card).join("");
+</script>
+
+</body>
+</html>
